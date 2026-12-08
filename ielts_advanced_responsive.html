@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced IELTS & C2 Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #070b14;
+            --surface: rgba(17, 24, 39, 0.72);
+            --surface-elevated: rgba(30, 41, 59, 0.78);
+            --border-subtle: rgba(148, 163, 184, 0.18);
+            --border-glow: rgba(99, 102, 241, 0.5);
+
+            --indigo: #6366f1;
+            --violet: #a855f7;
+            --cyan: #22d3ee;
+            --pink: #ec4899;
+            --amber: #f59e0b;
+            --emerald: #10b981;
+            --rose: #f43f5e;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Aurora + Subtle Tech Grid Background */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.28), transparent 42%),
+                radial-gradient(circle at 85% 25%, rgba(236, 72, 153, 0.22), transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(34, 211, 238, 0.20), transparent 45%);
+            z-index: -2;
+            animation: auroraDrift 14s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 36px 36px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes auroraDrift {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.08) translate(-12px, 10px); }
+        }
+
+        /* Main Arena Card */
+        .game-shell {
+            width: 100%;
+            max-width: 980px;
+            background: var(--surface);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.55),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-shell::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--pink), var(--amber));
+        }
+
+        /* Top Bento HUD */
+        .hud {
+            display: grid;
+            grid-template-columns: 1.3fr auto auto;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .hud-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .level-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(236, 72, 153, 0.25));
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+
+        .sub-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .source-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            display: inline-block;
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .metrics-strip {
+            display: flex;
+            gap: 10px;
+        }
+
+        .metric-card {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 14px;
+            min-width: 82px;
+            text-align: center;
+        }
+
+        .metric-label {
+            display: block;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .metric-value.cyan { color: var(--cyan); }
+        .metric-value.emerald { color: var(--emerald); }
+        .metric-value.amber { color: var(--amber); }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            height: 44px;
+            padding: 0 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--cyan);
+            background: rgba(34, 211, 238, 0.12);
+            transform: translateY(-1px);
+        }
+
+        /* Progress Bar + Gear Bar */
+        .progress-and-gear {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 12px 16px;
+            margin-bottom: 22px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .progress-track {
+            position: relative;
+            height: 10px;
+            background: rgba(148, 163, 184, 0.16);
+            border-radius: 999px;
+            overflow: visible;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--pink));
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 14px rgba(99, 102, 241, 0.6);
+        }
+
+        .pass-marker {
+            position: absolute;
+            left: 80%;
+            top: -4px;
+            bottom: -4px;
+            width: 2px;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .gear-rack {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .gear-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-right: 4px;
+        }
+
+        .item-slot {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(148, 163, 184, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .item-slot.unlocked {
+            border-style: solid;
+            border-color: var(--cyan);
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(99, 102, 241, 0.25));
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6); }
+            70% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+
+        /* Sensei + Question Stage */
+        .stage-card {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 20px;
+            align-items: center;
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.86));
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .sensei-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sensei-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            border: 2px solid var(--cyan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(34, 211, 238, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .sensei-avatar.mood-hint { border-color: var(--amber); box-shadow: 0 0 22px rgba(245, 158, 11, 0.45); }
+        .sensei-avatar.mood-win { border-color: var(--emerald); box-shadow: 0 0 22px rgba(16, 185, 129, 0.5); }
+        .sensei-avatar.mood-wrong { border-color: var(--rose); box-shadow: 0 0 22px rgba(244, 63, 94, 0.5); }
+
+        .sensei-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.25);
+            color: #c7d2fe;
+        }
+
+        .question-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .question-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .q-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .q-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(34, 211, 238, 0.14);
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            text-transform: uppercase;
+        }
+
+        .q-tag.type-tag {
+            background: rgba(168, 85, 247, 0.16);
+            color: #d8b4fe;
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+
+        /* Interactive Pre-Answer Hint Button */
+        .hint-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.14);
+            color: #fcd34d;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-btn:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.28);
+            transform: translateY(-1px);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+        }
+
+        .hint-btn.active {
+            background: var(--amber);
+            color: #111827;
+            border-color: var(--amber);
+        }
+
+        .hint-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .question-text {
+            font-size: 1.28rem;
+            line-height: 1.55;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .blank-highlight {
+            display: inline-block;
+            min-width: 72px;
+            border-bottom: 3px solid var(--cyan);
+            color: var(--cyan);
+            text-align: center;
+            padding: 0 6px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Expandable Hint Drawer (Accessible BEFORE answering!) */
+        .hint-drawer {
+            display: none;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.08));
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-left: 4px solid var(--amber);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            color: #fef3c7;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            animation: slideDown 0.25s ease;
+        }
+
+        .hint-drawer.open { display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Answer Controls Area */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1.5px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 15px 18px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 1.02rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .opt-key {
+            flex-shrink: 0;
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            border-color: var(--cyan);
+            background: rgba(34, 211, 238, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-option:disabled { cursor: default; opacity: 0.72; }
+
+        .btn-option.correct {
+            opacity: 1 !important;
+            background: rgba(16, 185, 129, 0.22) !important;
+            border-color: var(--emerald) !important;
+            color: #d1fae5 !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-option.correct .opt-key { background: var(--emerald); color: #052e16; }
+
+        .btn-option.wrong {
+            opacity: 1 !important;
+            background: rgba(244, 63, 94, 0.22) !important;
+            border-color: var(--rose) !important;
+            color: #ffe4e6 !important;
+        }
+        .btn-option.wrong .opt-key { background: var(--rose); color: #fff; }
+
+        /* Fill Blank & Dropdown Controls */
+        .full-row-control {
+            grid-column: span 2;
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .text-input, .select-input {
+            flex: 1;
+            padding: 15px 18px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(99, 102, 241, 0.45);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1.08rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .text-input:focus, .select-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16);
+        }
+
+        .select-input option {
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        .btn-primary {
+            padding: 14px 28px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: linear-gradient(135deg, var(--indigo), var(--pink));
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+        /* Feedback Bar + Next Button */
+        .feedback-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            animation: slideDown 0.25s ease;
+        }
+
+        .feedback-bar.show { display: flex; }
+        .feedback-bar.is-correct {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #a7f3d0;
+        }
+        .feedback-bar.is-wrong {
+            background: rgba(244, 63, 94, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.5);
+            color: #fecdd3;
+        }
+
+        .feedback-msg { font-weight: 700; font-size: 0.98rem; line-height: 1.4; }
+        .feedback-msg strong { color: #fff; }
+
+        .btn-next {
+            flex-shrink: 0;
+            padding: 11px 22px;
+            border-radius: 10px;
+            border: none;
+            background: #fff;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-next:hover { transform: translateX(3px); background: var(--cyan); }
+
+        /* Overlay (Lobby / Level Result) */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 11, 20, 0.94);
+            backdrop-filter: blur(18px);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 28px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .overlay-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.14);
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            margin-bottom: 12px;
+        }
+
+        .overlay h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.6rem;
+            margin: 0 0 10px 0;
+            background: linear-gradient(90deg, #fff, var(--cyan), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .overlay p {
+            color: var(--text-secondary);
+            font-size: 1.02rem;
+            max-width: 620px;
+            line-height: 1.55;
+            margin: 0 0 22px 0;
+        }
+
+        /* Level Picker Grid in Lobby */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 22px;
+        }
+
+        .level-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .level-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        .level-card.featured {
+            border-color: rgba(168, 85, 247, 0.65);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(236, 72, 153, 0.18));
+        }
+
+        .lc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .lc-icon { font-size: 1.35rem; }
+        .lc-count { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--cyan); }
+        .lc-name { font-weight: 800; font-size: 0.92rem; display: block; }
+        .lc-sub { font-size: 0.75rem; color: var(--text-secondary); }
+
+        .overlay-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-secondary {
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.1); }
+
+        .summary-stats {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .shake {
+            animation: shakeAnim 0.35s ease;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @media (max-width: 760px) {
+            .hud { grid-template-columns: 1fr; }
+            .progress-and-gear { grid-template-columns: 1fr; }
+            .stage-card { grid-template-columns: 1fr; text-align: left; }
+            .sensei-box { flex-direction: row; justify-content: flex-start; }
+            .sensei-avatar { width: 64px; height: 64px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .full-row-control { grid-column: span 1; flex-direction: column; }
+            .level-grid { grid-template-columns: 1fr 1fr; }
+            .feedback-bar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="game-shell" id="game-shell">
+    <!-- Overlay for Loading / Lobby / Level Summary -->
+    <div id="status-overlay" class="overlay">
+        <span class="overlay-badge" id="overlay-badge">INITIALIZING</span>
+        <h1 id="overlay-title">Advanced IELTS & C2 Academy</h1>
+        <p id="overlay-desc">Syncing question bank...</p>
+        <div id="overlay-extra"></div>
+        <div class="overlay-actions" id="overlay-buttons"></div>
+    </div>
+
+    <!-- Top Bento HUD -->
+    <div class="hud">
+        <div class="hud-brand">
+            <div class="level-pill" id="level-display">🎓 Level 1</div>
+            <div class="sub-meta">
+                <span class="source-dot" id="source-dot"></span>
+                <span id="source-label">Connecting...</span>
+            </div>
+        </div>
+
+        <div class="metrics-strip">
+            <div class="metric-card">
+                <span class="metric-label">Question</span>
+                <span class="metric-value cyan"><span id="q-count">0</span>/10</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Score</span>
+                <span class="metric-value emerald"><span id="p-score">0</span>/8</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Streak</span>
+                <span class="metric-value amber">🔥 <span id="streak-count">0</span></span>
+            </div>
+        </div>
+
+        <div class="hud-controls">
+            <button class="icon-btn" id="sound-toggle" title="Toggle Sound" onclick="toggleSound()">🔊</button>
+            <button class="icon-btn" title="Level Select" onclick="showLobby()">🗺️ Levels</button>
+        </div>
+    </div>
+
+    <!-- Progress Bar + Gear Rack -->
+    <div class="progress-and-gear">
+        <div class="progress-wrap">
+            <div class="progress-labels">
+                <span>Round Progress</span>
+                <span>Target: 8/10 to unlock gear</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+                <div class="pass-marker" title="Passing Score (8/10)"></div>
+            </div>
+        </div>
+
+        <div class="gear-rack">
+            <span class="gear-label">Gear</span>
+            <div class="item-slot" id="slot-0" title="Adv 1: Academic Lexis"></div>
+            <div class="item-slot" id="slot-1" title="Adv 2: Global Discourse"></div>
+            <div class="item-slot" id="slot-2" title="Adv 3: Critical Vocab"></div>
+            <div class="item-slot" id="slot-3" title="Adv 4: Contextual Mastery"></div>
+            <div class="item-slot" id="slot-4" title="Adv 5: Essay Architecture"></div>
+            <div class="item-slot" id="slot-5" title="Adv 6: C2 Inversion & Mastery"></div>
+        </div>
+    </div>
+
+    <!-- Sensei + Question + Pre-Answer Hint Stage -->
+    <div class="stage-card">
+        <div class="sensei-box">
+            <div class="sensei-avatar" id="sensei-avatar">
+                <!-- Clean inline SVG Sensei Avatar (works 100% offline) -->
+                <svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true">
+                    <circle cx="50" cy="48" r="30" fill="#fde68a"/>
+                    <path d="M20 42 C22 18, 78 18, 80 42 C72 30, 28 30, 20 42 Z" fill="#1e1b4b"/>
+                    <rect x="26" y="42" width="20" height="12" rx="4" fill="none" stroke="#22d3ee" stroke-width="3"/>
+                    <rect x="54" y="42" width="20" height="12" rx="4" fill="none" stroke="#22d3ee" stroke-width="3"/>
+                    <line x1="46" y1="48" x2="54" y2="48" stroke="#22d3ee" stroke-width="3"/>
+                    <circle cx="36" cy="48" r="3" fill="#0f172a"/>
+                    <circle cx="64" cy="48" r="3" fill="#0f172a"/>
+                    <path id="sensei-mouth" d="M40 64 Q50 72 60 64" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="sensei-tag" id="sensei-tag">Sensei</span>
+        </div>
+
+        <div class="question-content">
+            <div class="question-topbar">
+                <div class="q-badges">
+                    <span class="q-tag" id="q-number-tag">Q1 / 10</span>
+                    <span class="q-tag type-tag" id="q-type-tag">MULTIPLE CHOICE</span>
+                </div>
+                <button class="hint-btn" id="hint-toggle-btn" onclick="toggleHint()">
+                    💡 Show Hint <span style="opacity:0.75; font-size:0.78em;">[H]</span>
+                </button>
+            </div>
+
+            <p class="question-text" id="question-text">Loading question...</p>
+
+            <!-- Hint Drawer revealed on demand BEFORE answering -->
+            <div class="hint-drawer" id="hint-drawer">
+                <strong>💡 Sensei's Hint:</strong> <span id="hint-content"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Answer Area -->
+    <div class="options-grid" id="options-area"></div>
+
+    <!-- Feedback + Next Question Bar -->
+    <div class="feedback-bar" id="feedback-bar">
+        <div class="feedback-msg" id="feedback-msg"></div>
+        <button class="btn-next" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyZW76StbsW-Dpu9Gkyje9WTEGibO5ITdpwlLepUCNO1fKN0tKRELVAso73phSmCee32A/exec";
+
+    // Built-in C2 Expansion Pack (40 new C2 Inverted Sentences & Mastery questions matching ielts_game_database_v2.xlsx)
+    // Automatically merged if your live Google Sheet does not yet have advanced6, and acts as an offline-ready bank.
+    const BUILTIN_C2_BANK = [
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"Never before ______ such a dramatic shift in global labor markets.", Options:"have economists witnessed, economists have witnessed, did economists witnessed, economists witnessed", Answer:"have economists witnessed", Hint:"After a negative adverbial at the start of a sentence ('Never before'), invert the auxiliary verb and the subject (Auxiliary + Subject + Past Participle)." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"Not only ______ carbon emissions, but the policy also stimulated green manufacturing.", Options:"did the tax reduce, the tax reduced, reduced the tax, has the tax reducing", Answer:"did the tax reduce", Hint:"'Not only' at the beginning of a clause requires subject-auxiliary inversion. For past simple, use 'did + subject + base verb'." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"Seldom ______ a single technological breakthrough transformed so many industries simultaneously.", Options:"-", Answer:"has", Hint:"Look at the past participle 'transformed' and the singular subject 'a single technological breakthrough'. Which present perfect auxiliary inverts after 'Seldom'?" },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"No sooner ______ the central bank announced the rate cut than equity markets rallied sharply.", Options:"had, did, was, has", Answer:"had", Hint:"'No sooner ... than' expresses an event completed immediately before another past event and takes Past Perfect inversion." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"Hardly had the delegation landed ______ protests erupted across the capital.", Options:"when, than, after, while", Answer:"when", Hint:"Unlike 'No sooner ... than', the inverted structures 'Hardly had ...' and 'Scarcely had ...' pair with a specific time conjunction." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"Little ______ the researchers realize that their preliminary findings would overturn decades of consensus.", Options:"-", Answer:"did", Hint:"'Little' at the start of a clause triggers negative inversion. Because 'realize' is a base verb in a past narrative, insert the past simple auxiliary." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"Under no circumstances ______ confidential participant data be disclosed to third parties.", Options:"should, must not, can be, is", Answer:"should", Hint:"'Under no circumstances' is already negative (avoid double negatives like 'must not') and must be followed directly by a single modal auxiliary before the subject." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"Not until the audit was finalized ______ the full scale of the deficit.", Options:"did the board recognize, the board recognized, recognized the board, had recognized the board", Answer:"did the board recognize", Hint:"With 'Not until + clause', inversion happens in the MAIN clause, not the subordinate clause." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"Only by investing in preventive healthcare ______ governments curb long-term medical expenditure.", Options:"-", Answer:"can", Hint:"Starts with 'c'. After 'Only by + -ing', invert the main clause using the modal verb of ability/possibility." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"Only after the treaty was ratified ______ to decline noticeably.", Options:"did cross-border tariffs begin, cross-border tariffs began, began cross-border tariffs, had cross-border tariffs beginning", Answer:"did cross-border tariffs begin", Hint:"'Only after + clause' triggers subject-auxiliary inversion in the main clause that follows." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"Nowhere else in the region ______ such an intricate network of subterranean aquifers.", Options:"can geologists observe, geologists can observe, observe geologists, are geologists observing to", Answer:"can geologists observe", Hint:"Negative place expressions like 'Nowhere else' at the start of a sentence require Modal + Subject + Base Verb." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"Rarely ______ public trust in institutions eroded at such an unprecedented pace.", Options:"-", Answer:"has", Hint:"'Public trust' is uncountable (singular) and 'eroded' is a past participle. Use the inverted present perfect auxiliary." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"So compelling ______ that even the most skeptical critics conceded the point.", Options:"was the empirical evidence, the empirical evidence was, did the empirical evidence be, were the empirical evidence", Answer:"was the empirical evidence", Hint:"When fronting 'So + adjective' for emphasis, invert 'be' and the subject. Remember that 'evidence' is uncountable (singular)." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"Such ______ of the drought that agricultural exports fell by nearly half.", Options:"was the severity, the severity was, were the severity, had been the severity", Answer:"was the severity", Hint:"Fronted 'Such + be + noun phrase + that' is a C2 emphasis structure. Match the singular verb to 'the severity'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"______ the warning signs earlier, the municipality could have averted the flooding.", Options:"Had officials heeded, If officials heeded, Officials had heeded, Were officials heeded", Answer:"Had officials heeded", Hint:"This is a Third Conditional ('could have averted'). Omit 'if' and move 'Had' before the subject to create formal conditional inversion." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"______ the coalition to collapse before the summit, the climate accord would face indefinite delay.", Options:"-", Answer:"Were", Hint:"Formal Second Conditional inversion replaces 'If + subject + were to' with '______ + subject + to-infinitive'." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"______ further clarification regarding the methodology, please consult Appendix B.", Options:"Should you require, If you would require, Require you, Were you requiring", Answer:"Should you require", Hint:"Formal First Conditional inversion omits 'if' and begins with 'Should + subject + base verb'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"______ sustained international mediation, the territorial dispute would almost certainly have escalated.", Options:"Had it not been for, If it was not for, Were it not being for, Not having been for", Answer:"Had it not been for", Hint:"The main clause uses 'would have escalated' (past hypothetical). Choose the inverted Third Conditional form of 'Without...'." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"______ it not for strict algorithmic auditing, systemic bias could easily go undetected.", Options:"-", Answer:"Were", Hint:"The main clause refers to a present/general hypothetical ('could easily go'). Use the inverted Second Conditional auxiliary." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"At no time during the proceedings ______ to compromise on editorial independence.", Options:"did the committee agree, the committee agreed, agreed the committee, has the committee agreeing", Answer:"did the committee agree", Hint:"'At no time' is a negative time adverbial that triggers Auxiliary + Subject + Base Verb inversion." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"Scarcely ______ its doors when the exhibition attracted record-breaking crowds.", Options:"had the museum opened, the museum had opened, did the museum opened, has the museum open", Answer:"had the museum opened", Hint:"'Scarcely ... when' follows the same Past Perfect inversion pattern as 'Hardly ... when'." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"The study did not account for seasonal migration, ______ did it examine informal employment.", Options:"-", Answer:"nor", Hint:"Starts with 'n'. A 3-letter negative conjunction used after a negative clause to add a second inverted negative point." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"The ethics committee insisted that every applicant ______ a full conflict-of-interest disclosure.", Options:"submit, submits, submitted, would submitting", Answer:"submit", Hint:"After verbs of demand or urgency ('insist', 'recommend', 'demand'), the C2 mandative subjunctive uses the bare infinitive regardless of subject." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"It is imperative that the endangered wetland ______ preserved before commercial development begins.", Options:"-", Answer:"be", Hint:"After 'It is imperative that...', use the bare subjunctive form of 'to be' to form the passive voice." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"______ the lack of affordable housing that ultimately triggered the demographic shift.", Options:"It was, There was, What was, That was", Answer:"It was", Hint:"An 'It-cleft' sentence highlights a specific cause using the structure: 'It + be + focused noun phrase + that...'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"______ most economists is not inflation itself but the persistence of wage stagnation.", Options:"What concerns, That concerns, Which concerns, It concerns", Answer:"What concerns", Hint:"A pseudo-cleft (Wh-cleft) sentence begins with 'What + verb' to mean 'The thing that...'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"______ the longitudinal dataset for three years, the team finally published its landmark paper.", Options:"Having analyzed, Analyzed, Being analyze, To have analyzing", Answer:"Having analyzed", Hint:"Use a perfect active participle clause ('Having + past participle') to show one action finished before the main clause action." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"______ by decades of overfishing, the coral reef required strict marine protection to recover.", Options:"Depleted, Depleting, Having deplete, To deplete", Answer:"Depleted", Hint:"The coral reef received the action (passive meaning), so open the sentence with a past participle clause." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"______ to curb urban sprawl, municipal planners struggled to match the pace of population growth.", Options:"Try as they might, As they might try, Trying though they might, Might as they try", Answer:"Try as they might", Hint:"This C2 concessive fronting idiom follows the exact fixed order: Base Verb + 'as' + Subject + 'might/may'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"______ I admire the ambition of the proposal, its fiscal projections remain overly optimistic.", Options:"Much as, So much as, Despite that, Albeit", Answer:"Much as", Hint:"A concise C2 concessive phrase placed before a subject and verb to mean 'Although I very much...'." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"The economic recovery was genuine, ______ slower than most financial analysts had anticipated.", Options:"-", Answer:"albeit", Hint:"Starts with 'a'. A single formal C2 conjunction meaning 'although' or 'even though', used directly before an adjective or phrase without a verb." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"______ the initial skepticism from industry leaders, autonomous logistics quickly proved cost-effective.", Options:"Notwithstanding, Regardless, Even though, Albeit", Answer:"Notwithstanding", Hint:"You need a formal C2 preposition meaning 'in spite of' that can stand directly before a noun phrase without 'of'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"The pilot program exceeded expectations in urban districts. ______, rural implementation remains prohibitively expensive.", Options:"Be that as it may, As it may be that, Being that as it may, May it be as that", Answer:"Be that as it may", Hint:"A fixed C2 concessive discourse marker meaning 'Even though that is true, it does not change the next fact'." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"Funding ______, the observatory will launch its next-generation infrared telescope in late 2027.", Options:"-", Answer:"permitting", Hint:"Starts with 'p'. A formal participle meaning 'allowing', commonly used in C2 absolute clauses like 'weather ______'." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"Given the aging grid infrastructure, it is high time policymakers ______ decisively in energy storage.", Options:"invested, invest, have invested, will invest", Answer:"invested", Hint:"'It is (high) time + subject' takes the unreal past simple tense to emphasize that an action is overdue." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"As global temperatures climb, ______ the frequency of extreme hydrological events.", Options:"so too does, so does too, too so does, does so too", Answer:"so too does", Hint:"Formal C2 parallel addition uses 'so (too) + auxiliary verb + subject' to mirror an action in the preceding clause." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"The more fragmented the media landscape becomes, ______ it is to build broad civic consensus.", Options:"the harder, harder, the more hard, much harder", Answer:"the harder", Hint:"Correlative comparatives require 'the + comparative' in both halves of the sentence." },
+        { Difficulty:"advanced6", Type:"fill_blank", Question:"The central bank intervened swiftly ______ panic spread across regional credit markets.", Options:"-", Answer:"lest", Hint:"Starts with 'l'. A formal 4-letter C2 conjunction meaning 'for fear that' or 'to prevent', followed by a bare subjunctive verb ('spread')." },
+        { Difficulty:"advanced6", Type:"multiple_choice", Question:"The agreement establishes a transparent mechanism ______ developing nations can access clean-tech patents.", Options:"whereby, what, which, whom", Answer:"whereby", Hint:"Choose the formal C2 relative adverb meaning 'by which' or 'through which' when referring to a system, process, or mechanism." },
+        { Difficulty:"advanced6", Type:"dropdown_menu", Question:"______ the digital divide, early automation initially widened disparities between metropolitan and rural regions.", Options:"Far from narrowing, Far to narrow, Far from narrow, Narrowing far from", Answer:"Far from narrowing", Hint:"'Far from' is a prepositional phrase used for strong contrast, so it must be followed by a gerund (-ing)." }
+    ];
+
+    const LEVEL_META = [
+        { key: 'advanced1', name: 'Adv 1 · Lexis', subtitle: 'Task 1 & 2 Precision', icon: '🎧' },
+        { key: 'advanced2', name: 'Adv 2 · Discourse', subtitle: 'Global Issues & Idioms', icon: '🛹' },
+        { key: 'advanced3', name: 'Adv 3 · Vocab', subtitle: 'High-Band Vocabulary', icon: '🎮' },
+        { key: 'advanced4', name: 'Adv 4 · Context', subtitle: 'Critical Contextual Fit', icon: '⚡' },
+        { key: 'advanced5', name: 'Adv 5 · Essays', subtitle: 'Academic Architecture', icon: '💎' },
+        { key: 'advanced6', name: 'Adv 6 · C2 Mastery', subtitle: 'Inversion & C2 Grammar', icon: '👑', featured: true }
+    ];
+
+    // Game State
+    let allQuestions = [];
+    let currentPool = [];
+    let currentQ = null;
+    let currentLevelIndex = 0;
+    let soundEnabled = true;
+    let questionAnswered = false;
+    let hintOpenedThisQ = false;
+
+    const MAX_Q_PER_LEVEL = 10;
+    const PASSING_SCORE = 8;
+    let questionsAskedThisLevel = 0;
+    let pointsThisLevel = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let hintsUsedThisLevel = 0;
+    let unlockedLevels = new Set();
+
+    // DOM References
+    const overlay = document.getElementById('status-overlay');
+    const overlayBadge = document.getElementById('overlay-badge');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayDesc = document.getElementById('overlay-desc');
+    const overlayExtra = document.getElementById('overlay-extra');
+    const overlayBtns = document.getElementById('overlay-buttons');
+
+    const levelDisplay = document.getElementById('level-display');
+    const sourceDot = document.getElementById('source-dot');
+    const sourceLabel = document.getElementById('source-label');
+    const qCountEl = document.getElementById('q-count');
+    const pScoreEl = document.getElementById('p-score');
+    const streakEl = document.getElementById('streak-count');
+    const progressFill = document.getElementById('progress-fill');
+
+    const senseiAvatar = document.getElementById('sensei-avatar');
+    const senseiMouth = document.getElementById('sensei-mouth');
+    const senseiTag = document.getElementById('sensei-tag');
+    const qNumberTag = document.getElementById('q-number-tag');
+    const qTypeTag = document.getElementById('q-type-tag');
+    const qText = document.getElementById('question-text');
+
+    const hintBtn = document.getElementById('hint-toggle-btn');
+    const hintDrawer = document.getElementById('hint-drawer');
+    const hintContent = document.getElementById('hint-content');
+
+    const optArea = document.getElementById('options-area');
+    const feedbackBar = document.getElementById('feedback-bar');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const nextBtn = document.getElementById('next-btn');
+
+    // Web Audio Chimes (No external audio files needed)
+    let audioCtx = null;
+    function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now); osc.stop(now + 0.25);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now); osc.stop(now + 0.25);
+            } else if (type === 'hint') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, now);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.start(now); osc.stop(now + 0.14);
+            }
+        } catch (_) {}
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // 1. Fetch Live Google Sheet + Merge C2 Expansion / Offline Fallback
+    window.onload = async function () {
+        try {
+            const response = await fetch(GOOGLE_APP_SCRIPT_URL + "?action=getQuestions");
+            const data = await response.json();
+            const liveQs = data.filter(q => q.Question && q.Answer && q.Difficulty);
+
+            const hasLiveC2 = liveQs.some(q => q.Difficulty.toLowerCase().trim() === 'advanced6');
+            allQuestions = hasLiveC2 ? liveQs : [...liveQs, ...BUILTIN_C2_BANK];
+
+            sourceDot.style.background = "var(--emerald)";
+            sourceLabel.textContent = hasLiveC2
+                ? `Live Sheet Synced (${allQuestions.length} Qs)`
+                : `Live Sheet + C2 Pack (${allQuestions.length} Qs)`;
+        } catch (err) {
+            allQuestions = [...BUILTIN_C2_BANK];
+            sourceDot.style.background = "var(--amber)";
+            sourceDot.style.boxShadow = "0 0 8px var(--amber)";
+            sourceLabel.textContent = `Offline C2 Pack (${allQuestions.length} Qs)`;
+        }
+        showLobby();
+    };
+
+    function getLevelCount(diffKey) {
+        return allQuestions.filter(q => q.Difficulty.toLowerCase().trim() === diffKey).length;
+    }
+
+    // 2. Lobby with Direct Level Picker
+    function showLobby() {
+        overlay.style.display = 'flex';
+        overlayBadge.textContent = "IELTS & C2 TRAINING ARENA";
+        overlayTitle.textContent = "Choose Your Mission";
+        overlayDesc.textContent = "Score 8/10 to unlock each level's gear. Click 💡 Show Hint anytime BEFORE answering for a grammar clue.";
+
+        let gridHTML = '<div class="level-grid">';
+        LEVEL_META.forEach((lvl, idx) => {
+            const count = getLevelCount(lvl.key);
+            const disabled = count === 0;
+            const unlockedBadge = unlockedLevels.has(idx) ? ' ✅' : '';
+            gridHTML += `
+                <button class="level-card ${lvl.featured ? 'featured' : ''}"
+                    ${disabled ? 'disabled style="opacity:0.38; cursor:not-allowed;"' : `onclick="startSpecificLevel(${idx})"`}>
+                    <div class="lc-top">
+                        <span class="lc-icon">${lvl.icon}</span>
+                        <span class="lc-count">${count} Qs${unlockedBadge}</span>
+                    </div>
+                    <span class="lc-name">${lvl.name}</span>
+                    <span class="lc-sub">${lvl.subtitle}</span>
+                </button>
+            `;
+        });
+        gridHTML += '</div>';
+        overlayExtra.innerHTML = gridHTML;
+
+        const firstAvailable = LEVEL_META.findIndex(l => getLevelCount(l.key) > 0);
+        const c2Idx = 5;
+        overlayBtns.innerHTML = `
+            <button class="btn-primary" onclick="startSpecificLevel(${c2Idx})">👑 Play C2 Inversion & Mastery</button>
+            <button class="btn-secondary" onclick="startSpecificLevel(${firstAvailable >= 0 ? firstAvailable : c2Idx})">🚀 Start From Level ${firstAvailable + 1}</button>
+        `;
+    }
+
+    function startSpecificLevel(idx) {
+        currentLevelIndex = idx;
+        startLevel();
+    }
+
+    function startLevel() {
+        questionsAskedThisLevel = 0;
+        pointsThisLevel = 0;
+        streak = 0;
+        bestStreak = 0;
+        hintsUsedThisLevel = 0;
+
+        const targetDiff = LEVEL_META[currentLevelIndex].key;
+        currentPool = allQuestions.filter(q => q.Difficulty.toLowerCase().trim() === targetDiff);
+
+        if (currentPool.length === 0) {
+            showLobby();
+            return;
+        }
+
+        // Shuffle pool cleanly
+        currentPool = [...currentPool].sort(() => Math.random() - 0.5);
+        while (currentPool.length < MAX_Q_PER_LEVEL) {
+            currentPool = currentPool.concat([...currentPool].sort(() => Math.random() - 0.5));
+        }
+
+        overlay.style.display = 'none';
+        updateHUD();
+        nextQuestion();
+    }
+
+    // 3. Sensei Mood Helper
+    function setSenseiMood(mood, label) {
+        senseiAvatar.classList.remove('mood-hint', 'mood-win', 'mood-wrong');
+        senseiTag.textContent = label || 'Sensei';
+
+        if (mood === 'hint') {
+            senseiAvatar.classList.add('mood-hint');
+            senseiMouth.setAttribute('d', 'M42 66 Q50 62 58 66');
+        } else if (mood === 'win') {
+            senseiAvatar.classList.add('mood-win');
+            senseiMouth.setAttribute('d', 'M37 62 Q50 76 63 62');
+        } else if (mood === 'wrong') {
+            senseiAvatar.classList.add('mood-wrong');
+            senseiMouth.setAttribute('d', 'M40 70 Q50 61 60 70');
+        } else {
+            senseiMouth.setAttribute('d', 'M40 64 Q50 71 60 64');
+        }
+    }
+
+    // 4. Render Next Question (With Pre-Answer Hint Ready!)
+    function nextQuestion() {
+        if (questionsAskedThisLevel >= MAX_Q_PER_LEVEL) {
+            return evaluateLevelEnd();
+        }
+
+        currentQ = currentPool.shift();
+        questionsAskedThisLevel++;
+        questionAnswered = false;
+        hintOpenedThisQ = false;
+
+        updateHUD();
+        setSenseiMood('neutral', 'Sensei');
+
+        // Reset Feedback & Hint Drawer
+        feedbackBar.className = 'feedback-bar';
+        hintDrawer.classList.remove('open');
+        hintBtn.classList.remove('active');
+
+        const hasHint = Boolean(currentQ.Hint && String(currentQ.Hint).trim().length > 0);
+        hintBtn.disabled = !hasHint;
+        hintBtn.innerHTML = hasHint
+            ? '💡 Show Hint <span style="opacity:0.75; font-size:0.78em;">[H]</span>'
+            : 'No Hint Available';
+        hintContent.textContent = hasHint ? currentQ.Hint : '';
+
+        // Format blank nicely inside question text
+        const formattedQ = String(currentQ.Question).replace(/_{3,}/g, '<span class="blank-highlight">_____</span>');
+        qText.innerHTML = formattedQ;
+        qNumberTag.textContent = `Q${questionsAskedThisLevel} / ${MAX_Q_PER_LEVEL}`;
+
+        const qType = currentQ.Type ? currentQ.Type.toLowerCase().trim() : 'multiple_choice';
+        optArea.innerHTML = '';
+
+        if (qType === 'fill_blank') {
+            qTypeTag.textContent = 'FILL IN THE BLANK';
+            optArea.innerHTML = `
+                <div class="full-row-control">
+                    <input type="text" id="fb-input" class="text-input" placeholder="Type the missing word..." autocomplete="off">
+                    <button class="btn-primary" id="fb-submit" onclick="submitFillBlank()">Check Answer</button>
+                </div>
+            `;
+            const inp = document.getElementById('fb-input');
+            inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !questionAnswered) submitFillBlank();
+            });
+            inp.focus();
+
+        } else if (qType === 'dropdown_menu') {
+            qTypeTag.textContent = 'DROPDOWN SELECT';
+            const opts = currentQ.Options
+                ? currentQ.Options.split(',').map(o => o.trim()).filter(Boolean).sort(() => Math.random() - 0.5)
+                : [];
+            let optionsHTML = '<option value="" disabled selected>— Select the best C2 / academic option —</option>';
+            opts.forEach(o => {
+                optionsHTML += `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`;
+            });
+            optArea.innerHTML = `
+                <div class="full-row-control">
+                    <select id="dd-select" class="select-input">${optionsHTML}</select>
+                    <button class="btn-primary" id="dd-submit" onclick="submitDropdown()">Confirm</button>
+                </div>
+            `;
+
+        } else {
+            qTypeTag.textContent = 'MULTIPLE CHOICE';
+            const opts = currentQ.Options
+                ? currentQ.Options.split(',').map(o => o.trim()).filter(Boolean).sort(() => Math.random() - 0.5)
+                : [];
+            const keys = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.dataset.value = opt;
+                btn.innerHTML = `<span class="opt-key">${keys[i] || i + 1}</span><span>${escapeHtml(opt)}</span>`;
+                btn.onclick = () => validateAnswer(btn, opt);
+                optArea.appendChild(btn);
+            });
+        }
+    }
+
+    // 5. Toggle Hint BEFORE Answering
+    function toggleHint() {
+        if (!currentQ || !currentQ.Hint) return;
+        const isOpening = !hintDrawer.classList.contains('open');
+
+        hintDrawer.classList.toggle('open', isOpening);
+        hintBtn.classList.toggle('active', isOpening);
+        hintBtn.innerHTML = isOpening
+            ? '💡 Hide Hint <span style="opacity:0.75; font-size:0.78em;">[H]</span>'
+            : '💡 Show Hint <span style="opacity:0.75; font-size:0.78em;">[H]</span>';
+
+        if (isOpening) {
+            playTone('hint');
+            if (!hintOpenedThisQ && !questionAnswered) {
+                hintOpenedThisQ = true;
+                hintsUsedThisLevel++;
+            }
+            if (!questionAnswered) setSenseiMood('hint', 'Clue Active');
+        } else if (!questionAnswered) {
+            setSenseiMood('neutral', 'Sensei');
+        }
+    }
+
+    function submitFillBlank() {
+        if (questionAnswered) return;
+        const input = document.getElementById('fb-input');
+        if (!input || input.value.trim() === '') return;
+        input.disabled = true;
+        document.getElementById('fb-submit').disabled = true;
+        validateAnswer(input, input.value);
+    }
+
+    function submitDropdown() {
+        if (questionAnswered) return;
+        const sel = document.getElementById('dd-select');
+        if (!sel || !sel.value) return;
+        sel.disabled = true;
+        document.getElementById('dd-submit').disabled = true;
+        validateAnswer(sel, sel.value);
+    }
+
+    // 6. Validate Answer
+    function validateAnswer(element, userAnswer) {
+        if (questionAnswered) return;
+        questionAnswered = true;
+
+        document.querySelectorAll('.btn-option').forEach(b => b.disabled = true);
+
+        const correctAns = String(currentQ.Answer).trim();
+        const isCorrect = userAnswer.trim().toLowerCase() === correctAns.toLowerCase();
+
+        // Fill in the highlighted blank visually
+        const blankEl = qText.querySelector('.blank-highlight');
+        if (blankEl) {
+            blankEl.textContent = correctAns;
+            blankEl.style.color = isCorrect ? 'var(--emerald)' : 'var(--amber)';
+            blankEl.style.borderBottomColor = isCorrect ? 'var(--emerald)' : 'var(--amber)';
+        }
+
+        if (isCorrect) {
+            pointsThisLevel++;
+            streak++;
+            if (streak > bestStreak) bestStreak = streak;
+            playTone('correct');
+            setSenseiMood('win', streak >= 3 ? `🔥 ${streak}x Streak!` : 'Sharp!');
+
+            if (element.classList.contains('btn-option')) element.classList.add('correct');
+            else element.style.borderColor = 'var(--emerald)';
+
+            feedbackBar.className = 'feedback-bar show is-correct';
+            feedbackMsg.innerHTML = `✅ Correct! <strong>${escapeHtml(correctAns)}</strong> is spot on.`;
+            if (streak === 5 || streak === 10) fireConfetti();
+        } else {
+            streak = 0;
+            playTone('wrong');
+            setSenseiMood('wrong', 'Review This');
+
+            if (element.classList.contains('btn-option')) element.classList.add('wrong');
+            else element.style.borderColor = 'var(--rose)';
+
+            document.querySelectorAll('.btn-option').forEach(b => {
+                if (b.dataset.value && b.dataset.value.toLowerCase() === correctAns.toLowerCase()) {
+                    b.classList.add('correct');
+                }
+            });
+
+            feedbackBar.className = 'feedback-bar show is-wrong';
+            feedbackMsg.innerHTML = `❌ Not quite. Correct answer: <strong>${escapeHtml(correctAns)}</strong>`;
+
+            const shell = document.getElementById('game-shell');
+            shell.classList.remove('shake');
+            void shell.offsetWidth;
+            shell.classList.add('shake');
+        }
+
+        nextBtn.textContent = questionsAskedThisLevel >= MAX_Q_PER_LEVEL ? 'See Results →' : 'Next Question →';
+        updateHUD();
+        nextBtn.focus();
+    }
+
+    // 7. End of Level Evaluation
+    function evaluateLevelEnd() {
+        const passed = pointsThisLevel >= PASSING_SCORE;
+        const lvl = LEVEL_META[currentLevelIndex];
+        const accuracy = Math.round((pointsThisLevel / MAX_Q_PER_LEVEL) * 100);
+
+        if (passed) {
+            unlockedLevels.add(currentLevelIndex);
+            const slot = document.getElementById(`slot-${currentLevelIndex}`);
+            if (slot) {
+                slot.textContent = lvl.icon;
+                slot.classList.add('unlocked');
+            }
+            fireConfetti();
+        }
+
+        overlay.style.display = 'flex';
+        overlayBadge.textContent = passed ? `${lvl.name} CLEARED` : `${lvl.name} INCOMPLETE`;
+        overlayTitle.textContent = passed ? `Gear Unlocked! ${lvl.icon}` : 'Almost There — Try Again';
+        overlayDesc.textContent = passed
+            ? `Strong performance! You met the 8/10 benchmark and mastered this tier.`
+            : `You scored ${pointsThisLevel}/10. Reach at least 8/10 to unlock ${lvl.icon} and advance.`;
+
+        overlayExtra.innerHTML = `
+            <div class="summary-stats">
+                <div class="metric-card"><span class="metric-label">Score</span><span class="metric-value emerald">${pointsThisLevel}/10</span></div>
+                <div class="metric-card"><span class="metric-label">Accuracy</span><span class="metric-value cyan">${accuracy}%</span></div>
+                <div class="metric-card"><span class="metric-label">Best Streak</span><span class="metric-value amber">🔥 ${bestStreak}</span></div>
+                <div class="metric-card"><span class="metric-label">Hints Used</span><span class="metric-value">${hintsUsedThisLevel}</span></div>
+            </div>
+        `;
+
+        const hasNext = currentLevelIndex < LEVEL_META.length - 1 && getLevelCount(LEVEL_META[currentLevelIndex + 1].key) > 0;
+        overlayBtns.innerHTML = `
+            ${passed && hasNext
+                ? `<button class="btn-primary" onclick="startSpecificLevel(${currentLevelIndex + 1})">Next Level: ${LEVEL_META[currentLevelIndex + 1].name} →</button>`
+                : `<button class="btn-primary" onclick="startSpecificLevel(${currentLevelIndex})">↻ Retry ${lvl.name}</button>`}
+            <button class="btn-secondary" onclick="showLobby()">🗺️ Level Select</button>
+        `;
+    }
+
+    function updateHUD() {
+        const lvl = LEVEL_META[currentLevelIndex];
+        levelDisplay.textContent = `${lvl.icon} ${lvl.name}`;
+        qCountEl.textContent = questionsAskedThisLevel;
+        pScoreEl.textContent = pointsThisLevel;
+        streakEl.textContent = streak;
+        progressFill.style.width = `${(questionsAskedThisLevel / MAX_Q_PER_LEVEL) * 100}%`;
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // Keyboard Shortcuts: [H] Hint, [1-4] Multiple Choice, [Enter] Next Question
+    document.addEventListener('keydown', (e) => {
+        if (overlay.style.display !== 'none') return;
+        const tag = document.activeElement.tagName;
+        const typing = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT');
+
+        if (!typing && (e.key === 'h' || e.key === 'H')) {
+            e.preventDefault();
+            toggleHint();
+        } else if (!typing && !questionAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+            const btns = document.querySelectorAll('.btn-option');
+            const idx = parseInt(e.key, 10) - 1;
+            if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+        } else if (questionAnswered && e.key === 'Enter') {
+            e.preventDefault();
+            nextQuestion();
+        }
+    });
+
+    // Lightweight Confetti Celebration
+    function fireConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#22d3ee', '#6366f1', '#ec4899', '#f59e0b', '#10b981'];
+        const particles = Array.from({ length: 85 }, () => ({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * 120,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 8,
+            vx: (Math.random() - 0.5) * 4,
+            vy: 3 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.2,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frames = 0;
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+            if (++frames < 110) requestAnimationFrame(draw);
+            else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        draw();
+    }
+</script>
+</body>
+</html>
